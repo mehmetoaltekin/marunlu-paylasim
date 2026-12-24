@@ -1,0 +1,34 @@
+# Yayın deposunun işi (.github/workflows/paylas.yml). Onaylanmış günün paylaşımlarını saatinde yayımlar.
+# GitHub'ın zamanlayıcısı geç kalabildiği için saatinden 40 dakika önce başlar, gonder.ts saati bekler.
+name: Paylaş
+on:
+  schedule: # UTC; İstanbul 09:50, 12:50, 17:20, 18:20, 20:20
+    - cron: '50 6 * * *'
+    - cron: '50 9 * * *'
+    - cron: '20 14 * * *'
+    - cron: '20 15 * * *'
+    - cron: '20 17 * * *'
+  workflow_dispatch:
+    inputs:
+      deneme:
+        description: Yalnız denetle, yayımlama
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: paylas
+  cancel-in-progress: false
+jobs:
+  paylas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node gonder.ts ${{ inputs.deneme && '--deneme' || '' }}
+        env:
+          IG_ANAHTAR: ${{ secrets.IG_ANAHTAR }}
+          MEDYA_KOKU: ${{ vars.MEDYA_KOKU }}
